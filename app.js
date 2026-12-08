@@ -5,6 +5,7 @@
 import {
   MODEL_ID,
   MODEL_SIZE_MB,
+  SAMPLE_APPLE_DATA_URL,
   TOP_K,
   averageColor,
   barWidth,
@@ -266,11 +267,26 @@ async function loadModel() {
 
 function useSample() {
   stopCamera();
-  const ctx = els.preview.getContext('2d');
-  drawSampleApple(ctx, els.preview.width, els.preview.height);
-  els.results.innerHTML = '';
-  els.resultHint.classList.remove('hidden');
-  els.fallbackNote.classList.add('hidden');
+  // Default sample: the embedded apple photo. If it fails to load, fall
+  // back to the procedural drawing so the page is never blank.
+  const img = new Image();
+  img.onload = () => {
+    const ctx = els.preview.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, els.preview.width, els.preview.height);
+    ctx.drawImage(img, 0, 0, els.preview.width, els.preview.height);
+    els.results.innerHTML = '';
+    els.resultHint.classList.remove('hidden');
+    els.fallbackNote.classList.add('hidden');
+  };
+  img.onerror = () => {
+    const ctx = els.preview.getContext('2d');
+    drawSampleApple(ctx, els.preview.width, els.preview.height);
+    els.results.innerHTML = '';
+    els.resultHint.classList.remove('hidden');
+    els.fallbackNote.classList.add('hidden');
+  };
+  img.src = SAMPLE_APPLE_DATA_URL;
 }
 
 function loadUploadedFile(file) {
