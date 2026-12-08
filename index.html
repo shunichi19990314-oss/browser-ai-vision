@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser AI Vision — On-device image classification</title>
+<meta name="description" content="Classify images entirely in your browser with a real ResNet-50 neural network running on-device via Transformers.js and ONNX Runtime Web. No server, no upload.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 data-i18n="title">Browser AI Vision</h1>
+    <p class="subtitle" data-i18n="subtitle">On-device image classification — a real ResNet-50 neural network running in your browser. No server, no upload.</p>
+  </div>
+  <button id="langToggle" class="btn ghost" type="button">日本語</button>
+</header>
+
+<main>
+  <section class="card" id="modelCard">
+    <h2 data-i18n="modelHeading">Neural model</h2>
+    <p class="muted" data-i18n="modelDesc">ResNet-50 (ImageNet, 1,000 classes), quantized to ~26&nbsp;MB, executed with ONNX Runtime Web (WebAssembly) inside this page.</p>
+    <div class="row">
+      <button id="loadModelBtn" class="btn primary" type="button" data-i18n="loadModel">Load model</button>
+      <span id="modelStatus" class="status" role="status">Not loaded</span>
+    </div>
+    <div id="progressWrap" class="progress-wrap hidden" aria-hidden="true">
+      <div id="progressBar" class="progress-bar" style="width:0%"></div>
+    </div>
+    <p id="modelError" class="error hidden"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="imageHeading">Image</h2>
+    <div class="image-area">
+      <canvas id="preview" width="224" height="224" aria-label="Image to classify"></canvas>
+      <video id="camera" class="hidden" autoplay playsinline></video>
+    </div>
+    <div class="row wrap">
+      <button id="sampleBtn" class="btn" type="button" data-i18n="sample">Use sample apple</button>
+      <label class="btn" for="uploadInput" data-i18n="upload">Upload image</label>
+      <input id="uploadInput" type="file" accept="image/*" class="sr-only">
+      <button id="cameraBtn" class="btn" type="button" data-i18n="camera">Use camera</button>
+      <button id="snapBtn" class="btn hidden" type="button" data-i18n="snap">Take snapshot</button>
+    </div>
+    <p class="muted small" data-i18n="privacy">Your image never leaves this device. Classification runs locally in WebAssembly.</p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="resultHeading">Prediction</h2>
+    <div class="row">
+      <button id="classifyBtn" class="btn primary" type="button" disabled data-i18n="classify">Classify image</button>
+      <span id="latency" class="status"></span>
+    </div>
+    <p id="resultHint" class="muted" data-i18n="resultHint">Load the model first, then classify the sample image or your own photo.</p>
+    <ol id="results" class="results"></ol>
+    <p id="fallbackNote" class="notice hidden"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="howHeading">How it works</h2>
+    <ol class="steps">
+      <li data-i18n="step1">The quantized ResNet-50 weights (~26&nbsp;MB) are downloaded once from the Hugging Face CDN and cached in your browser.</li>
+      <li data-i18n="step2">Transformers.js runs the model with ONNX Runtime Web — pure WebAssembly, no native install, no server round-trip.</li>
+      <li data-i18n="step3">The image is resized to 224×224 and classified into one of 1,000 ImageNet categories. Top-5 predictions are shown with confidence.</li>
+      <li data-i18n="step4">If the model cannot be downloaded (offline / CDN blocked), an offline color heuristic takes over so the page still works — clearly labelled as a heuristic, not the neural model.</li>
+    </ol>
+    <p class="muted small" data-i18n="note">Note: the first load downloads ~26&nbsp;MB. On a slow connection this can take a while; progress is shown above.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="muted small">Browser AI Vision · MIT License · <a href="https://github.com/shunichi19990314-oss/browser-ai-vision">GitHub</a></p>
+</footer>
+
+<script type="module" src="vision.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
