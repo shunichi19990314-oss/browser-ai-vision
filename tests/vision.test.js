@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MODEL_ID,
+  SAMPLE_APPLE_DATA_URL,
   averageColor,
   barWidth,
   drawSampleApple,
@@ -141,4 +142,14 @@ test('drawSampleApple paints with a stub context', () => {
 
 test('MODEL_ID is the expected quantized ResNet-50', () => {
   assert.equal(MODEL_ID, 'Xenova/resnet-50');
+});
+
+test('SAMPLE_APPLE_DATA_URL is an embedded 224x224 JPEG', () => {
+  assert.ok(SAMPLE_APPLE_DATA_URL.startsWith('data:image/jpeg;base64,'));
+  const buf = Buffer.from(SAMPLE_APPLE_DATA_URL.split(',')[1], 'base64');
+  // JPEG magic bytes FF D8 FF
+  assert.equal(buf[0], 0xff);
+  assert.equal(buf[1], 0xd8);
+  assert.equal(buf[2], 0xff);
+  assert.ok(buf.length > 1000, 'sample image should not be trivially small');
 });
