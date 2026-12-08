@@ -71,6 +71,7 @@ const I18N = {
 
 let lang = 'en';
 let classifier = null;
+let RawImageCtor = null;
 let modelFailed = false;
 let cameraStream = null;
 
@@ -186,11 +187,19 @@ async function classify() {
   try {
     if (classifier) {
       const started = performance.now();
-      // NOTE: transformers.js v2's RawImage.read rejects a bare
-      // HTMLCanvasElement ("Unsupported input type: object"), so pass
-      // a PNG data URL of the canvas instead — data URLs are supported.
-      const dataUrl = els.preview.toDataURL('image/png');
-      const output = await classifier(dataUrl, { topk: TOP_K });
+      // Build a RawImage from the canvas pixels directly. transformers.js
+      // v2's RawImage.read() only accepts RawImage|string|URL — a canvas
+      // element throws "Unsupported input type: object", and a data URL
+      // goes through the Hub's getFile() which is not meant for data URLs.
+      // Passing a RawImage instance makes read() return it as-is.
+      const imageData = currentImageData();
+      const raw = new RawImageCtor(
+        imageData.data,
+        imageData.width,
+        imageData.height,
+        4,
+      );
+      const output = await classifier(raw, { topk: TOP_K });
       els.latency.textContent = formatLatency(performance.now() - started);
       renderResults(output);
     } else {
@@ -215,9 +224,10 @@ async function loadModel() {
   setStatus(progressText(0));
   showProgress(true, 0);
   try {
-    const { pipeline, env } = await import(TRANSFORMERS_URL);
+    const { pipeline, env, RawImage } = await import(TRANSFORMERS_URL);
     env.allowLocalModels = false;
     if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads = 1;
+    RawImageCtor = RawImage;
     classifier = await pipeline('image-classification', MODEL_ID, {
       quantized: true,
       progress_callback: (data) => {
