@@ -105,6 +105,19 @@ function applyLang() {
     el.textContent = t(el.dataset.i18n);
   });
   els.langToggle.textContent = lang === 'ja' ? 'English' : '日本語';
+  if (classifier) {
+    setStatus(
+      lang === 'ja'
+        ? `モデル読み込み完了（${MODEL_ID}・量子化）`
+        : `Model ready (${MODEL_ID}, quantized)`,
+    );
+  } else if (modelFailed) {
+    setStatus(
+      lang === 'ja'
+        ? 'モデルを読み込めませんでした — オフライン分類に切り替えます'
+        : 'Model could not be loaded — switching to offline classification',
+    );
+  }
   if (modelFailed) showFallbackNote();
 }
 
@@ -173,7 +186,11 @@ async function classify() {
   try {
     if (classifier) {
       const started = performance.now();
-      const output = await classifier(els.preview, { topk: TOP_K });
+      // NOTE: transformers.js v2's RawImage.read rejects a bare
+      // HTMLCanvasElement ("Unsupported input type: object"), so pass
+      // a PNG data URL of the canvas instead — data URLs are supported.
+      const dataUrl = els.preview.toDataURL('image/png');
+      const output = await classifier(dataUrl, { topk: TOP_K });
       els.latency.textContent = formatLatency(performance.now() - started);
       renderResults(output);
     } else {
