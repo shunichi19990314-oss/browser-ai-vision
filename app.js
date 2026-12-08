@@ -17,7 +17,7 @@ import {
   progressText,
   rgbToHsv,
   topK,
-} from './vision.js';
+} from './vision.js?v=3';
 
 const TRANSFORMERS_URL =
   'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
