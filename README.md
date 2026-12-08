@@ -7,7 +7,7 @@
 On-device image classification in the browser. A real ResNet-50 neural network (ImageNet, 1,000 classes) runs entirely on your device via [Transformers.js](https://github.com/xenova/transformers.js) and ONNX Runtime Web (WebAssembly). **No server, no upload — your image never leaves the device.**
 
 - Load the quantized ResNet-50 model (~26 MB, downloaded once from the Hugging Face CDN and cached)
-- Classify the built-in sample image (a procedurally drawn apple — no external assets), an uploaded photo, or a camera snapshot
+- Classify the built-in sample image (a photorealistic red apple photo, embedded in the page — no external assets), an uploaded photo, or a camera snapshot
 - Top-5 predictions with confidence bars and inference latency
 - Loading progress is shown while the model downloads; if the model cannot be fetched (offline / CDN blocked), an offline color heuristic takes over so the page still works — clearly labelled as a heuristic, not the neural model
 - English UI with a 日本語 toggle
